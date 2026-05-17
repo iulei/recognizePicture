@@ -1,0 +1,12 @@
+export default {
+  indentSize: 2,
+  tabSize: 2,
+  useTabs: false,
+  semi: false,
+  singleQuote: true,
+  quoteProps: 'as-needed',
+  bracketSpacing: true,
+  arrowParens: 'avoid',
+  endOfLine: 'lf',
+  tailwindConfig: './tailwind.config.js'
+}
