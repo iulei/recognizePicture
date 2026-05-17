@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FaceRecognizer - 首页 Demo</title>
+  <style>
+    :root {
+      --background: 0 0% 100%;
+      --foreground: 222.2 84% 4.9%;
+      --card: 210 40% 98%;
+      --primary: 221.2 83.2% 53.3%;
+      --primary-foreground: 210 40% 98%;
+      --secondary: 210 40% 96%;
+      --muted: 210 40% 96%;
+      --muted-foreground: 215.4 16.3% 46.9%;
+      --accent: 210 40% 96%;
+      --accent-foreground: 222.2 47.4% 11.2%;
+      --destructive: 0 84.2% 60.2%;
+      --border: 214.3 31.8% 91.4%;
+      --input: 214.3 31.8% 91.4%;
+      --radius: 0.5rem;
+      --success: 160 84% 39%;
+      --warning: 38 92% 50%;
+    }
+
+    .dark {
+      --background: 222.2 84% 4.9%;
+      --foreground: 210 40% 98%;
+      --card: 222.2 84% 4.9%;
+      --primary: 217.2 91.2% 59.8%;
+      --primary-foreground: 222.2 47.4% 11.2%;
+      --secondary: 217.2 32.6% 17.5%;
+      --muted: 217.2 32.6% 17.5%;
+      --muted-foreground: 215 20.2% 65.1%;
+      --accent: 217.2 32.6% 17.5%;
+      --destructive: 0 62.8% 30.6%;
+      --border: 217.2 32.6% 17.5%;
+      --input: 217.2 32.6% 17.5%;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: hsl(var(--background));
+      color: hsl(var(--foreground));
+      min-height: 100vh;
+    }
+
+    /* 顶部导航栏 */
+    .page-nav {
+      background: hsl(var(--card));
+      border-bottom: 1px solid hsl(var(--border));
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .page-nav a {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius);
+      border: 1px solid hsl(var(--border));
+      font-size: 0.875rem;
+      color: hsl(var(--foreground));
+      text-decoration: none;
+      transition: all 0.15s;
+    }
+
+    .page-nav a:hover {
+      background: hsl(var(--accent));
+    }
+
+    .page-nav a.active {
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      border-color: hsl(var(--primary));
+    }
+
+    /* Header */
+    .header {
+      height: 4rem;
+      padding: 0 1.5rem;
+      border-bottom: 1px solid hsl(var(--border));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: hsl(var(--background));
+      position: sticky;
+      top: 0;
+      z-index: 40;
+    }
+
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo-icon {
+      width: 2rem;
+      height: 2rem;
+      background: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--success)));
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+    }
+
+    .camera-select {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 0.875rem;
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      background: hsl(var(--card));
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .camera-select:hover { background: hsl(var(--accent)); }
+
+    .user-menu {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+      border: 1px solid hsl(var(--border));
+      border-radius: 9999px;
+      background: hsl(var(--card));
+      cursor: pointer;
+    }
+
+    .user-menu:hover { background: hsl(var(--accent)); }
+
+    .avatar {
+      width: 2rem;
+      height: 2rem;
+      border-radius: 9999px;
+      background: hsl(var(--primary));
+      color: hsl(var(--primary-foreground));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 600;
+      font-size: 0.75rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      border-radius: var(--radius);
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      padding: 0.5rem 0.875rem;
+      transition: all 0.15s;
+    }
+
+    .btn-ghost { background: transparent; }
+    .btn-ghost:hover { background: hsl(var(--accent)); }
+    .btn-outline { border: 1px solid hsl(var(--border)); background: transparent; }
+    .btn-outline:hover { background: hsl(var(--accent)); }
+    .btn-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+    .btn-primary:hover { background: hsl(221.2 83.2% 45%); }
+    .btn-lg { height: 2.75rem; padding: 0 1.25rem; font-size: 1rem; }
+    .btn-block { width: 100%; }
+
+    .page-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1.5rem;
+    }
+
+    /* 模式 Tabs - 集成在页面内 */
+    .mode-tabs {
+      display: inline-flex;
+      height: 2.5rem;
+      align-items: center;
+      border-radius: var(--radius);
+      background: hsl(var(--muted));
+      padding: 0.25rem;
+    }
+
+    .mode-tab {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+      border-radius: calc(var(--radius) - 4px);
+      padding: 0.5rem 1rem;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: hsl(var(--muted-foreground));
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-tab:hover { color: hsl(var(--foreground)); }
+
+    .mode-tab.active {
+      background: hsl(var(--background));
+      color: hsl(var(--foreground));
+      box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+    }
+
+    /* Main Content */
+    .main-content {
+      display: grid;
+      grid-template-columns: 1fr 360px;
+      gap: 1.5rem;
+      margin-top: 1.5rem;
+    }
+
+    /* Preview Area */
+    .preview-area {
+      aspect-ratio: 4/3;
+      background: hsl(var(--muted));
+      border-radius: var(--radius);
+      border: 1px solid hsl(var(--border));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preview-placeholder {
+      text-align: center;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .preview-placeholder svg {
+      width: 4rem;
+      height: 4rem;
+      margin-bottom: 0.75rem;
+      opacity: 0.5;
+    }
+
+    .face-box {
+      position: absolute;
+      width: 140px;
+      height: 170px;
+      border: 3px solid hsl(var(--success));
+      border-radius: 4px;
+      pointer-events: none;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+
+    /* Panel */
+    .panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .card {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 1rem;
+    }
+
+    .card-header {
+      margin-bottom: 1rem;
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .card-header-border {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 0.75rem;
+      margin-bottom: 0.75rem;
+      border-bottom: 1px solid hsl(var(--border));
+    }
+
+    .text-sm { font-size: 0.875rem; }
+    .text-muted-foreground { color: hsl(var(--muted-foreground)); }
+    .space-y-3 > * + * { margin-top: 0.75rem; }
+    .space-y-4 > * + * { margin-top: 1rem; }
+    .font-medium { font-weight: 500; }
+
+    /* Checkbox */
+    .checkbox-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      cursor: pointer;
+    }
+
+    .checkbox {
+      width: 1.125rem;
+      height: 1.125rem;
+      border: 1px solid hsl(var(--border));
+      border-radius: 0.25rem;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+
+    .checkbox[data-state="checked"] {
+      background: hsl(var(--primary));
+      border-color: hsl(var(--primary));
+    }
+
+    .checkbox svg {
+      width: 0.75rem;
+      height: 0.75rem;
+      color: white;
+    }
+
+    /* Status */
+    .status-indicator {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .status-dot {
+      width: 0.5rem;
+      height: 0.5rem;
+      border-radius: 50%;
+      background: hsl(var(--primary));
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .fps-display {
+      font-size: 0.75rem;
+      color: hsl(var(--muted-foreground));
+    }
+
+    /* Input */
+    .input {
+      height: 2.5rem;
+      width: 100%;
+      border-radius: var(--radius);
+      border: 1px solid hsl(var(--input));
+      background: transparent;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .input:focus {
+      border-color: hsl(var(--primary));
+      box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2);
+    }
+
+    .input::placeholder { color: hsl(var(--muted-foreground)); }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 500;
+      margin-bottom: 0.375rem;
+    }
+
+    .thumbnail-preview {
+      width: 80px;
+      height: 80px;
+      border-radius: var(--radius);
+      background: hsl(var(--muted));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: hsl(var(--muted-foreground));
+    }
+
+    /* Recognition Card */
+    .recognition-card {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .recognition-card.recognized {
+      border-color: hsl(var(--success) / 0.5);
+      background: hsl(var(--success) / 0.05);
+    }
+
+    .recognition-card.stranger {
+      border-color: hsl(var(--warning) / 0.5);
+      background: hsl(var(--warning) / 0.05);
+    }
+
+    .recognition-info { flex: 1; }
+
+    .recognition-name { font-weight: 600; }
+
+    .recognition-similarity {
+      font-size: 0.875rem;
+      color: hsl(var(--muted-foreground));
+    }
+
+    .badge {
+      padding: 0.25rem 0.5rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+    }
+
+    .badge-success {
+      background: hsl(var(--success) / 0.2);
+      color: hsl(var(--success));
+    }
+
+    .badge-warning {
+      background: hsl(var(--warning) / 0.2);
+      color: hsl(var(--warning));
+    }
+
+    /* Status Bar */
+    .status-bar {
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      border-radius: var(--radius);
+      padding: 1rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 1.5rem;
+    }
+
+    .progress {
+      width: 150px;
+      height: 0.5rem;
+      border-radius: 9999px;
+      background: hsl(var(--muted));
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 15%;
+      border-radius: 9999px;
+      background: hsl(var(--primary));
+    }
+
+    .warning-card {
+      background: hsl(var(--warning) / 0.1);
+      border: 1px solid hsl(var(--warning) / 0.3);
+      border-radius: var(--radius);
+      padding: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: hsl(var(--warning));
+    }
+
+    /* Theme Toggle */
+    .theme-toggle {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 1.5rem;
+      z-index: 100;
+    }
+
+    .theme-toggle button {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 9999px;
+      background: hsl(var(--card));
+      border: 1px solid hsl(var(--border));
+      box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .theme-toggle button:hover { background: hsl(var(--accent)); }
+    .theme-toggle svg { width: 1.25rem; height: 1.25rem; }
+    .theme-toggle .dark-icon { display: none; }
+    .dark .theme-toggle .light-icon { display: none; }
+    .dark .theme-toggle .dark-icon { display: block; }
+
+    /* 模式内容区域 */
+    .mode-content { display: none; }
+    .mode-content.active { display: block; }
+
+    /* Button Groups */
+    .button-group {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .button-group-col {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    /* Success icon */
+    .success-text { color: hsl(var(--success)); }
+  </style>
+</head>
+<body>
+  <!-- 页面导航栏 -->
+  <div class="page-nav">
+    <a href="demo-login.html">登录页</a>
+    <a href="demo-register.html">注册页</a>
+    <a href="demo-home.html" class="active">首页</a>
+    <a href="demo-gallery.html">人脸库管理</a>
+  </div>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-left">
+      <div class="logo">
+        <div class="logo-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+            <circle cx="9" cy="7" r="4"/>
+            <path d="M22 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+          </svg>
+        </div>
+        FaceRecognizer
+      </div>
+    </div>
+    <div class="header-right">
+      <button class="camera-select">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+        选择摄像头
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+      <button class="user-menu">
+        <div class="avatar">张</div>
+        <span style="font-size: 0.875rem; font-weight: 500;">张三</span>
+        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="m6 9 6 6 6-6"/>
+        </svg>
+      </button>
+      <button class="btn btn-ghost">登出</button>
+    </div>
+  </header>
+
+  <div class="page-container">
+    <!-- 模式切换 Tabs -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="detect">检测</button>
+      <button class="mode-tab" data-mode="register">注册</button>
+      <button class="mode-tab" data-mode="recognize">识别</button>
+    </div>
+
+    <div class="main-content">
+      <!-- Preview Area -->
+      <div class="preview-area">
+        <div class="preview-placeholder">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+            <circle cx="12" cy="13" r="3"/>
+          </svg>
+          <p>摄像头预览</p>
+        </div>
+        <div class="face-box" style="left: 50%; top: 50%; transform: translate(-50%, -50%);"></div>
+      </div>
+
+      <!-- 右侧面板 -->
+      <div class="panel">
+        <!-- 检测模式内容 -->
+        <div class="mode-content active" data-mode="detect">
+          <div class="card">
+            <div class="card-header-border">
+              <span class="card-title">检测状态</span>
+              <div class="status-indicator">
+                <div class="status-dot"></div>
+                <span class="fps-display">FPS: 28</span>
+              </div>
+            </div>
+            <p class="text-sm text-muted-foreground">实时检测中...</p>
+          </div>
+
+          <div class="card">
+            <div class="card-header-border">
+              <span class="card-title">检测结果</span>
+            </div>
+            <div class="space-y-3">
+              <div style="display: flex; justify-content: space-between;">
+                <span class="text-sm">检测到 1 张人脸</span>
+                <span class="text-sm font-medium success-text">98.5%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-border">
+              <span class="card-title">显示选项</span>
+            </div>
+            <div class="space-y-3">
+              <label class="checkbox-wrapper">
+                <div class="checkbox" data-state="checked">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <span class="text-sm">显示关键点</span>
+              </label>
+              <label class="checkbox-wrapper">
+                <div class="checkbox" data-state="checked">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"/>
+                  </svg>
+                </div>
+                <span class="text-sm">显示检测框</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="button-group">
+            <button class="btn btn-primary">拍照截取</button>
+            <button class="btn btn-outline">上传图片</button>
+          </div>
+        </div>
+
+        <!-- 注册模式内容 -->
+        <div class="mode-content" data-mode="register">
+          <div class="card">
+            <div class="card-header">
+              <span class="card-title">注册新人脸</span>
+            </div>
+            <div class="space-y-4">
+              <div class="space-y-3">
+                <label>姓名</label>
+                <input type="text" class="input" placeholder="请输入姓名">
+              </div>
+
+              <div class="space-y-3">
+                <label>检测状态</label>
+                <div style="display: flex; align-items: center; gap: 0.5rem;" class="success-text">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                    <polyline points="22 4 12 14.01 9 11.01"/>
+                  </svg>
+                  <span class="text-sm font-medium">检测到 1 张人脸</span>
+                </div>
+              </div>
+
+              <div class="space-y-3">
+                <label>缩略图预览</label>
+                <div class="thumbnail-preview">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="button-group-col">
+                <button class="btn btn-primary btn-lg btn-block">拍照并注册</button>
+                <button class="btn btn-outline btn-block">从图片注册</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="warning-card">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            人脸库已用 15/100
+          </div>
+        </div>
+
+        <!-- 识别模式内容 -->
+        <div class="mode-content" data-mode="recognize">
+          <div class="card">
+            <div class="card-header-border">
+              <span class="card-title">识别结果</span>
+            </div>
+            <div class="space-y-3">
+              <div class="recognition-card recognized">
+                <div class="avatar" style="width: 3.5rem; height: 3.5rem; font-size: 1.25rem;">张</div>
+                <div class="recognition-info">
+                  <div class="recognition-name">张三</div>
+                  <div class="recognition-similarity">相似度: 92.3%</div>
+                </div>
+                <span class="badge badge-success">已识别</span>
+              </div>
+
+              <div class="recognition-card stranger">
+                <div class="avatar" style="width: 3.5rem; height: 3.5rem;">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>
+                    <circle cx="9" cy="7" r="4"/>
+                  </svg>
+                </div>
+                <div class="recognition-info">
+                  <div class="recognition-name">陌生人</div>
+                  <div class="recognition-similarity">相似度低于阈值 (52.1%)</div>
+                </div>
+                <span class="badge badge-warning">陌生人</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="button-group-col">
+            <button class="btn btn-primary btn-lg btn-block">开始识别</button>
+            <button class="btn btn-outline btn-block">上传图片识别</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <div style="display: flex; align-items: center; gap: 0.75rem;">
+        <span class="text-sm">已使用:</span>
+        <div class="progress">
+          <div class="progress-bar"></div>
+        </div>
+        <span class="text-sm font-medium">15 / 100 人</span>
+      </div>
+      <button class="btn btn-ghost" onclick="location.href='demo-gallery.html'">
+        管理人脸库 →
+      </button>
+    </div>
+  </div>
+
+  <!-- Theme Toggle -->
+  <div class="theme-toggle">
+    <button onclick="document.body.classList.toggle('dark')">
+      <svg class="light-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="5"/>
+        <line x1="12" y1="1" x2="12" y2="3"/>
+        <line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/>
+        <line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <svg class="dark-icon" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+      </svg>
+    </button>
+  </div>
+
+  <script>
+    // Tab 切换
+    document.querySelectorAll('.mode-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        // 切换 Tab 激活状态
+        document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+
+        // 切换内容
+        const mode = tab.dataset.mode;
+        document.querySelectorAll('.mode-content').forEach(content => {
+          content.classList.remove('active');
+          if (content.dataset.mode === mode) {
+            content.classList.add('active');
+          }
+        });
+      });
+    });
+
+    // Checkbox 切换
+    document.querySelectorAll('.checkbox').forEach(cb => {
+      cb.addEventListener('click', function() {
+        const isChecked = this.getAttribute('data-state') === 'checked';
+        this.setAttribute('data-state', isChecked ? '' : 'checked');
+      });
+    });
+  </script>
+</body>
+</html>
